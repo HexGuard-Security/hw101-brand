@@ -87,3 +87,19 @@ def text_path(text: str, font: Path, size: float, tracking_em: float = 0) -> tup
             x += tracking_em * size
     cap = f["OS/2"].sCapHeight * scale
     return pen.getCommands(), x, cap
+
+
+def ink_x(font: Path, text: str, size: float, tracking_em: float = 0) -> tuple[float, float]:
+    """Left and right x of the inked outline of `text` as placed by text_path."""
+    from fontTools.pens.boundsPen import BoundsPen
+
+    f = _font(font)
+    scale = size / f["head"].unitsPerEm
+    cmap, gs, hmtx = f.getBestCmap(), f.getGlyphSet(), f["hmtx"]
+    pen = BoundsPen(gs)
+    x = 0.0
+    for i, ch in enumerate(text):
+        name = cmap[ord(ch)]
+        gs[name].draw(TransformPen(pen, (scale, 0, 0, scale, x, 0)))
+        x += hmtx[name][0] * scale + (tracking_em * size if i < len(text) - 1 else 0)
+    return pen.bounds[0], pen.bounds[2]

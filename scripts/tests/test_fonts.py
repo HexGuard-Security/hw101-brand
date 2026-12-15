@@ -37,3 +37,9 @@ def test_display_font_is_condensed(f):
 def test_text_path_is_nonempty_path(f):
     d, _, cap = fonts.text_path("HW101", f["display"], 100)
     assert d.startswith("M") and cap > 50
+
+
+def test_ink_bounds_start_after_side_bearing(f):
+    left, right = fonts.ink_x(f["display"], "HW101", 100)
+    _, w, _ = fonts.text_path("HW101", f["display"], 100)
+    assert 0 < left < 10 and w - 10 < right <= w
