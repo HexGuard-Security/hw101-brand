@@ -9,7 +9,10 @@ import tempfile  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from hw101 import fonts, lockup, palette, svg  # noqa: E402
-from hw101.palette_base import BONE, INK, SIGNAL, STONE_LIGHT, VOID, WHITE  # noqa: E402
+import re  # noqa: E402
+
+from hw101 import mark  # noqa: E402
+from hw101.palette_base import BONE, INK, PAPER, SIGNAL, STONE_DARK, STONE_LIGHT, VOID, WHITE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 MARK_VB = (0, 6.2, 100, 87.6)
@@ -229,7 +232,116 @@ def build_social(out: Path) -> None:
         _render(bg(600, h, tile) + _fit((box), body, 32, 24, 600 - 64), 600, h, d / f"hw101-email-logo-{name}-600w.png")
 
 
-STEPS = {"logos": build_logos, "tokens": build_tokens, "favicons": build_favicons, "social": build_social}
+ASSETS = Path(__file__).resolve().parent / "assets"
+
+
+def _txt(text: str, font: str, size: float, x: float, y: float, fill: str, track: float = 0, anchor: str = "start") -> str:
+    f = fonts.ensure_fonts(ROOT / "fonts")[font]
+    d, w, _ = fonts.text_path(text, f, size, track)
+    x0 = {"start": x, "middle": x - w / 2, "end": x - w}[anchor]
+    return f'<path transform="translate({x0:.2f} {y:.2f})" d="{d}" fill="{fill}"/>'
+
+
+def _label(text: str, x: float, y: float, fill: str = STONE_DARK, anchor: str = "start") -> str:
+    return _txt(text, "mono400", 22, x, y, fill, 0.16, anchor)
+
+
+def _mark_at(d: str, fill: str, x: float, y: float, width: float) -> str:
+    """Place a 100-unit mark path so its hexagon box (y 6.2..93.8) starts at (x, y)."""
+    k = width / 100
+    return f'<g transform="translate({x:.2f} {y - 6.2 * k:.2f}) scale({k:.4f})"><path fill-rule="evenodd" d="{d}" fill="{fill}"/></g>'
+
+
+def _sibling_d(name: str) -> str:
+    """The sibling mark as one path: polygons are converted to path data."""
+    src = (ASSETS / f"{name}-mark-signal.svg").read_text()
+    if m := re.search(r'<path[^>]* d="([^"]+)"', src):
+        return m.group(1)
+    pts = re.search(r'points="([^"]+)"', src).group(1).split()
+    return "M" + " L".join(p.replace(",", " ") for p in pts) + " Z"
+
+
+def _panel(x, y, w, h, fill, border=True) -> str:
+    stroke = f' stroke="{INK}" stroke-width="2"' if border else ""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"{stroke}/>'
+
+
+def sheet_svg() -> str:
+    b = [f'<rect width="2560" height="1480" fill="{BONE}"/>']
+    b.append(_txt("HW101 / IDENTITY", "display", 52, 112, 152, INK, 0.01))
+    b.append(_label("SAME HEX AS HEXGUARD · 1 0 1 CUT", 2448, 150, "#4D4840", "end"))
+    b.append(f'<rect x="112" y="184" width="2336" height="2" fill="{INK}"/>')
+
+    # 01: the mark and its construction
+    b.append(_panel(112, 236, 1200, 638, PAPER))
+    mx, my, mw = 512, 330, 400
+    k = mw / 100
+    guides = [f'<circle cx="{mx + 50 * k}" cy="{my + 43.8 * k}" r="{46 * k}" fill="none" stroke="{STONE_LIGHT}" stroke-width="1.5" stroke-dasharray="6 6"/>']
+    for ux in (30, 39, 66, 75):
+        X = mx + ux * k
+        guides.append(f'<rect x="{X - 0.75:.1f}" y="{my - 40}" width="1.5" height="{87.6 * k + 80:.0f}" fill="{STONE_LIGHT}"/>')
+    for uy in (mark.TOP, mark.TOP + 8, mark.BOT):
+        Y = my + (uy - 6.2) * k
+        guides.append(f'<rect x="{mx - 60}" y="{Y - 0.75:.1f}" width="{mw + 120}" height="1.5" fill="{STONE_LIGHT}"/>')
+    b.append(_mark_at(mark.mark_d(), INK, mx, my, mw))
+    b += guides
+    b.append(_label("01 — MARK: 1 0 1 CUT FROM THE HEX", 152, 830))
+
+    # 02: primary lockup on Ink
+    b.append(_panel(1360, 236, 1088, 292, INK, border=False))
+    b.append(_centred(*lockup.horizontal("color-on-dark", True), cx=1904, cy=360, width=640))
+    b.append(_label("02 — PRIMARY LOCKUP", 1392, 498, STONE_LIGHT))
+
+    # 03: the forum: both themes, status colours and the three typefaces
+    b.append(_panel(1360, 576, 1088, 298, PAPER))
+    sw = ["bg", "surface", "text", "accent", "success", "warning", "danger", "info"]
+    for row, (theme, label) in enumerate((("dark", "DARK"), ("light", "LIGHT"))):
+        y = 620 + row * 82
+        b.append(_label(label, 1392, y + 40))
+        for i, key in enumerate(sw):
+            b.append(f'<rect x="{1500 + i * 60}" y="{y}" width="48" height="48" rx="6" fill="{palette.THEMES[theme][key]}" stroke="{STONE_LIGHT}" stroke-width="1"/>')
+    for i in range(1, 9):
+        t = palette.THEMES["dark"]
+        b.append(f'<rect x="{1392 + (i - 1) * 74}" y="790" width="62" height="20" rx="4" fill="{t[f"tag-{i}-bg"]}"/>')
+        b.append(f'<rect x="{1392 + (i - 1) * 74 + 8}" y="797" width="46" height="6" rx="3" fill="{t[f"tag-{i}"]}"/>')
+    b.append(_txt("ARCHIVO", "display", 44, 2020, 660, INK, 0.01))
+    b.append(_txt("IBM Plex Sans for posts", "sans", 30, 2020, 718, INK))
+    b.append(_txt("IBM Plex Mono for code", "mono400", 26, 2020, 770, INK))
+    b.append(_label("03 — FORUM: THEMES, STATUS, TAGS, TYPE", 1392, 852))
+
+    # 04: the family
+    b.append(_panel(112, 922, 1144, 380, INK, border=False))
+    b.append(_label("04 — THE FAMILY", 152, 974, STONE_LIGHT))
+    family = ((_sibling_d("hexguard"), "HEXGUARD"), (_sibling_d("hwdojo"), "HWDOJO"), (mark.mark_d(), "HW101"))
+    disp = fonts.ensure_fonts(ROOT / "fonts")["display"]
+    widths = [118 + fonts.text_path(w, disp, 56, 0.01)[1] for _, w in family]
+    gap = (1144 - 80 - sum(widths)) / (len(family) - 1)
+    x = 152
+    for i, ((d, word), w) in enumerate(zip(family, widths)):
+        if i:
+            b.append(f'<rect x="{x - gap / 2:.1f}" y="1140" width="1.5" height="108" fill="#3A3733"/>')
+        b.append(_mark_at(d, SIGNAL, x, 1150, 100))
+        b.append(_txt(word, "display", 56, x + 118, 1218, BONE, 0.01))
+        x += w + gap
+
+    # 05: small sizes, at 2x
+    b.append(_panel(1304, 922, 1144, 380, PAPER))
+    b.append(_label("05 — HOLDS AT SMALL SIZES", 1344, 974))
+    x = 1344
+    for px in (64, 32, 16):
+        w = px * 2
+        b.append(_mark_at(mark.mark_d(), INK, x, 1196 - w * 0.876, w))
+        b.append(_label(str(px), x + w / 2, 1240, "#4D4840", "middle"))
+        x += w + 90
+    return "".join(b)
+
+
+def build_sheet(out: Path) -> None:
+    _render(sheet_svg(), 2560, 1480, out / "guidelines/hw101-brand-sheet@2x.png")
+
+
+STEPS = {"logos": build_logos, "tokens": build_tokens, "favicons": build_favicons, "social": build_social,
+         "sheet": build_sheet}
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
