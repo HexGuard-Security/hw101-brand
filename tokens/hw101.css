@@ -1,0 +1,147 @@
+/* HW101 forum tokens. Dark is the default; set data-theme="light" on <html> for light. */
+@import url('colors.css');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap');
+
+:root, [data-theme="dark"] {
+  --hw-bg: #000000;
+  --hw-surface: #121212;
+  --hw-line: #2E2B27;
+  --hw-divider: #1E1C1A;
+  --hw-text: #EDE9E1;
+  --hw-text-muted: #A39C90;
+  --hw-link: #FF5A1F;
+  --hw-accent: #FF5A1F;
+  --hw-accent-text: #121212;
+  --hw-success: #4CC38A;
+  --hw-warning: #F2B33D;
+  --hw-danger: #F2555A;
+  --hw-info: #5AA9F0;
+  --hw-tag-1: #F0A27A;
+  --hw-tag-1-bg: #2B1A12;
+  --hw-tag-2: #E8C46A;
+  --hw-tag-2-bg: #2A2312;
+  --hw-tag-3: #9CCB6E;
+  --hw-tag-3-bg: #1B2614;
+  --hw-tag-4: #5FC9B5;
+  --hw-tag-4-bg: #112622;
+  --hw-tag-5: #7DB4F0;
+  --hw-tag-5-bg: #132030;
+  --hw-tag-6: #A9A0F2;
+  --hw-tag-6-bg: #1E1B33;
+  --hw-tag-7: #E69AC8;
+  --hw-tag-7-bg: #2D1726;
+  --hw-tag-8: #C8C1B5;
+  --hw-tag-8-bg: #24221F;
+  --hw-role-admin: #FF5A1F;
+  --hw-role-moderator: #5AA9F0;
+  --hw-role-crew: #4CC38A;
+  --hw-role-speaker: #A9A0F2;
+  --hw-role-member: #A39C90;
+  --hw-focus: #FF5A1F;
+}
+
+[data-theme="light"] {
+  --hw-bg: #EDE9E1;
+  --hw-surface: #F7F5F0;
+  --hw-line: #D6D0C5;
+  --hw-divider: #E2DDD3;
+  --hw-text: #121212;
+  --hw-text-muted: #4D4840;
+  --hw-link: #B33A0B;
+  --hw-accent: #FF5A1F;
+  --hw-accent-text: #121212;
+  --hw-success: #1E7148;
+  --hw-warning: #8A5A00;
+  --hw-danger: #B4232B;
+  --hw-info: #1F5FA8;
+  --hw-tag-1: #8F3A12;
+  --hw-tag-1-bg: #F6DCCD;
+  --hw-tag-2: #6E5200;
+  --hw-tag-2-bg: #F2E4BC;
+  --hw-tag-3: #3C6118;
+  --hw-tag-3-bg: #DDEBCB;
+  --hw-tag-4: #0F6152;
+  --hw-tag-4-bg: #CBEAE3;
+  --hw-tag-5: #1D5592;
+  --hw-tag-5-bg: #D3E3F5;
+  --hw-tag-6: #4E3FA8;
+  --hw-tag-6-bg: #E2DEF7;
+  --hw-tag-7: #8C2465;
+  --hw-tag-7-bg: #F4D9E8;
+  --hw-tag-8: #4D4840;
+  --hw-tag-8-bg: #E0DBD2;
+  --hw-role-admin: #B33A0B;
+  --hw-role-moderator: #1F5FA8;
+  --hw-role-crew: #1E7148;
+  --hw-role-speaker: #4E3FA8;
+  --hw-role-member: #4D4840;
+  --hw-focus: #B33A0B;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --hw-bg: #EDE9E1;
+    --hw-surface: #F7F5F0;
+    --hw-line: #D6D0C5;
+    --hw-divider: #E2DDD3;
+    --hw-text: #121212;
+    --hw-text-muted: #4D4840;
+    --hw-link: #B33A0B;
+    --hw-accent: #FF5A1F;
+    --hw-accent-text: #121212;
+    --hw-success: #1E7148;
+    --hw-warning: #8A5A00;
+    --hw-danger: #B4232B;
+    --hw-info: #1F5FA8;
+    --hw-tag-1: #8F3A12;
+    --hw-tag-1-bg: #F6DCCD;
+    --hw-tag-2: #6E5200;
+    --hw-tag-2-bg: #F2E4BC;
+    --hw-tag-3: #3C6118;
+    --hw-tag-3-bg: #DDEBCB;
+    --hw-tag-4: #0F6152;
+    --hw-tag-4-bg: #CBEAE3;
+    --hw-tag-5: #1D5592;
+    --hw-tag-5-bg: #D3E3F5;
+    --hw-tag-6: #4E3FA8;
+    --hw-tag-6-bg: #E2DEF7;
+    --hw-tag-7: #8C2465;
+    --hw-tag-7-bg: #F4D9E8;
+    --hw-tag-8: #4D4840;
+    --hw-tag-8-bg: #E0DBD2;
+    --hw-role-admin: #B33A0B;
+    --hw-role-moderator: #1F5FA8;
+    --hw-role-crew: #1E7148;
+    --hw-role-speaker: #4E3FA8;
+    --hw-role-member: #4D4840;
+    --hw-focus: #B33A0B;
+  }
+}
+
+:root {
+  color-scheme: dark light;
+  --hw-font-display: var(--hg-font-display); /* font-stretch: 75%; uppercase */
+  --hw-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --hw-font-mono: var(--hg-font-mono);
+  --hw-type-display: 800 48px/1.0 var(--hw-font-display);
+  --hw-type-title: 800 28px/1.15 var(--hw-font-display);
+  --hw-type-body: 400 16px/1.6 var(--hw-font-sans);
+  --hw-type-small: 400 14px/1.5 var(--hw-font-sans);
+  --hw-type-label: 500 12px/1.4 var(--hw-font-mono);
+  --hw-type-code: 400 14px/1.55 var(--hw-font-mono);
+  --hw-measure: 70ch;
+  --hw-radius-card: 6px;
+  --hw-radius-chip: 4px;
+  --hw-space-1: 4px;
+  --hw-space-2: 8px;
+  --hw-space-3: 12px;
+  --hw-space-4: 16px;
+  --hw-space-5: 24px;
+  --hw-space-6: 32px;
+  --hw-space-7: 48px;
+  --hw-focus-ring: 0 0 0 2px var(--hw-focus);
+}
+
+.hw-display { font: var(--hw-type-display); font-stretch: 75%; text-transform: uppercase; }
+.hw-title { font: var(--hw-type-title); font-stretch: 75%; text-transform: uppercase; }
+.hw-label { font: var(--hw-type-label); text-transform: uppercase; letter-spacing: 0.3em; }

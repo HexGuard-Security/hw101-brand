@@ -1,0 +1,30 @@
+/* HexGuard Security / HWDOJO / HW101 brand tokens */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --hg-void: #000000;  /* page background: pitch black */
+  --hg-ink: #121212;   /* text on light, raised surfaces on Void */
+  --hg-bone: #EDE9E1;
+  --hg-paper: #F7F5F0;
+  --hg-signal: #FF5A1F;
+  --hg-stone-dark: #4D4840;
+  --hg-stone-light: #A39C90;
+
+  --hg-font-display: 'Archivo', sans-serif; /* use with font-stretch: 75%; font-weight: 800; uppercase */
+  --hg-font-mono: 'IBM Plex Mono', monospace;
+}
+
+.hg-display {
+  font-family: var(--hg-font-display);
+  font-stretch: 75%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.hg-label {
+  font-family: var(--hg-font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+}
