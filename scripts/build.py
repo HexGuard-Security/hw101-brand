@@ -4,9 +4,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import json  # noqa: E402
+import tempfile  # noqa: E402
 
-from hw101 import lockup, palette, svg  # noqa: E402
-from hw101.palette_base import BONE, INK, SIGNAL, VOID, WHITE  # noqa: E402
+from PIL import Image  # noqa: E402
+
+from hw101 import fonts, lockup, palette, svg  # noqa: E402
+from hw101.palette_base import BONE, INK, SIGNAL, STONE_LIGHT, VOID, WHITE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 MARK_VB = (0, 6.2, 100, 87.6)
@@ -138,7 +141,95 @@ def build_tokens(out: Path) -> None:
     (d / "tokens.json").write_text(json.dumps(data, indent=2) + "\n")
 
 
-STEPS = {"logos": build_logos, "tokens": build_tokens}
+def _render(body: str, w: int, h: int, png: Path, scale: int = 1) -> None:
+    """Render an SVG body laid out in a w×h pixel box to `png` at `scale`."""
+    with tempfile.TemporaryDirectory() as t:
+        s = Path(t) / "x.svg"
+        svg.write_svg(s, (0, 0, w, h), body, w * scale)
+        svg.render_png(s, png, w * scale)
+
+
+def _fit(box, body: str, x: float, y: float, width: float) -> str:
+    """Place a (viewbox, body) pair with its viewbox's top-left at (x, y), scaled to `width`."""
+    bx, by, bw, _ = box
+    k = width / bw
+    return f'<g transform="translate({x:.2f} {y:.2f}) scale({k:.5f}) translate({-bx:.3f} {-by:.3f})">{body}</g>'
+
+
+def _centred(box, body: str, cx: float, cy: float, width: float) -> str:
+    h = box[3] * width / box[2]
+    return _fit(box, body, cx - width / 2, cy - h / 2, width)
+
+
+def _domain(x_right: float, baseline: float, size: float, fill: str = STONE_LIGHT) -> str:
+    f = fonts.ensure_fonts(ROOT / "fonts")["mono400"]
+    d, w, _ = fonts.text_path("hw101.me", f, size)
+    return f'<path transform="translate({x_right - w:.2f} {baseline:.2f})" d="{d}" fill="{fill}"/>'
+
+
+def build_favicons(out: Path) -> None:
+    d = out / "favicon"
+    d.mkdir(parents=True, exist_ok=True)
+    svg.write_svg(d / "favicon.svg", MARK_VB, lockup.mark_path(SIGNAL), 32)
+    icon = lockup.app_icon(VOID, SIGNAL)
+    with tempfile.TemporaryDirectory() as t:
+        src = Path(t) / "icon.svg"
+        svg.write_svg(src, icon[0], icon[1], 512)
+        for name, w in {"favicon-16x16.png": 16, "favicon-32x32.png": 32, "favicon-48x48.png": 48,
+                        "apple-touch-icon.png": 180, "android-chrome-192x192.png": 192,
+                        "android-chrome-512x512.png": 512}.items():
+            svg.render_png(src, d / name, w)
+    Image.open(d / "favicon-48x48.png").save(d / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    (d / "head-snippet.html").write_text(
+        '<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
+        '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+        '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+        '<link rel="manifest" href="/site.webmanifest">\n'
+        '<meta name="theme-color" content="#000000">\n'
+    )
+    manifest = {
+        "name": "HW101", "short_name": "HW101",
+        "icons": [{"src": f"/android-chrome-{n}x{n}.png", "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)],
+        "theme_color": VOID, "background_color": VOID, "display": "standalone",
+    }
+    (d / "site.webmanifest").write_text(json.dumps(manifest, indent=2) + "\n")
+
+
+def build_social(out: Path) -> None:
+    d = out / "social"
+    d.mkdir(parents=True, exist_ok=True)
+    bg = lambda w, h, c=VOID: f'<rect width="{w}" height="{h}" fill="{c}"/>'
+    tag = lockup.horizontal("color-on-dark", True)
+
+    # Profile image: the mark inside the central circle (hexagon corners 46 units from its centre).
+    k = 330 / 46
+    profile = bg(1000, 1000) + f'<g transform="translate({500 - 50 * k:.2f} {500 - 50 * k:.2f}) scale({k:.4f})">{lockup.mark_path(SIGNAL)}</g>'
+    for n in (1000, 400):
+        with tempfile.TemporaryDirectory() as t:
+            s = Path(t) / "p.svg"
+            svg.write_svg(s, (0, 0, 1000, 1000), profile, n)
+            svg.render_png(s, d / f"hw101-profile-image-{n}x{n}.png", n)
+
+    # Banners: logo right of centre, where the profile photo doesn't cover it.
+    for name, w, h, lw in (("x-header", 1500, 500, 600), ("linkedin-banner", 1584, 396, 560)):
+        body = bg(w, h) + _centred(*tag, cx=0.64 * w, cy=h / 2, width=lw) + _domain(w - 0.03 * w, h - 0.08 * h, h * 0.045)
+        _render(body, w, h, d / f"hw101-{name}-{w}x{h}.png")
+        _render(body, w, h, d / f"hw101-{name}-{w}x{h}@2x.png", 2)
+
+    # Centred cards: GitHub preview and the default share image.
+    for name, w, h, scales in (("github-social-preview-1280x640", 1280, 640, (1, 2)), ("share-1200x630", 1200, 630, (1,))):
+        body = bg(w, h) + _centred(*tag, cx=w / 2, cy=h / 2 - 10, width=0.62 * w) + _domain(w / 2 + 70, h - 56, 26)
+        for sc in scales:
+            _render(body, w, h, d / f"hw101-{name}{'@2x' if sc == 2 else ''}.png", sc)
+
+    # Email header logos: opaque, so mail clients' dark modes can't make them vanish.
+    for name, cw, tile in (("on-ink", "color-on-dark", INK), ("on-white", "color-on-light", WHITE)):
+        box, body = lockup.horizontal(cw, False)
+        h = round((600 - 64) * box[3] / box[2] + 48)
+        _render(bg(600, h, tile) + _fit((box), body, 32, 24, 600 - 64), 600, h, d / f"hw101-email-logo-{name}-600w.png")
+
+
+STEPS = {"logos": build_logos, "tokens": build_tokens, "favicons": build_favicons, "social": build_social}
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
