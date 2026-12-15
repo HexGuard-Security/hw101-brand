@@ -182,7 +182,8 @@ def build_favicons(out: Path) -> None:
                         "apple-touch-icon.png": 180, "android-chrome-192x192.png": 192,
                         "android-chrome-512x512.png": 512}.items():
             svg.render_png(src, d / name, w)
-    Image.open(d / "favicon-48x48.png").save(d / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    frames = [Image.open(d / f"favicon-{n}x{n}.png").convert("RGBA") for n in (16, 32, 48)]
+    frames[2].save(d / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=frames[:2])
     (d / "head-snippet.html").write_text(
         '<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
         '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'

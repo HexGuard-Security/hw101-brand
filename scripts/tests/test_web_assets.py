@@ -67,3 +67,12 @@ def test_profile_mark_fits_circle(out):
     ys, xs = np.nonzero(ink)
     r = np.hypot(xs - 500, ys - 500).max()
     assert r <= 350
+
+
+@pytest.mark.parametrize("n", [16, 32])
+def test_ico_frames_are_the_crisp_renders(out, n):
+    ico = Image.open(out / "favicon/favicon.ico")
+    ico.size = (n, n)
+    frame = np.array(ico.convert("RGBA")).astype(int)
+    png = np.array(Image.open(out / f"favicon/favicon-{n}x{n}.png").convert("RGBA")).astype(int)
+    assert np.abs(frame - png).max() <= 2
