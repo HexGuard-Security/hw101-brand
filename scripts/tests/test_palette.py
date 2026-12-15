@@ -58,6 +58,7 @@ def tokens(tmp_path_factory):
     return d / "tokens"
 
 
+@pytest.mark.skipif(not HWDOJO_COLORS.exists(), reason="hwdojo-brand checkout not next to this repo")
 def test_colors_css_matches_siblings(tokens):
     ours = (tokens / "colors.css").read_text().splitlines()[1:]
     theirs = HWDOJO_COLORS.read_text().splitlines()[1:]
