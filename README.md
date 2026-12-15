@@ -29,7 +29,7 @@ The mark is "1 0 1" cut out of the same flat-topped hexagon as [HEXGUARD](https:
 |---|---|
 | Website or forum header, dark background | `hw101-lockup-horizontal-color-on-dark.svg` |
 | Website or forum header, light background | `hw101-lockup-horizontal-color-on-light.svg` |
-| With the line "HARDWARE HACKING, TOGETHER" | `hw101-lockup-*-tagline-*.svg` |
+| With the line "THE HARDWARE HACKING COMMUNITY" | `hw101-lockup-*-tagline-*.svg` |
 | One-colour print, engraving, PCB silkscreen | `hw101-lockup-*-black.svg` / `-white.svg`, or `hw101-mark-black.svg` / `-white.svg` |
 | Square spaces (slides, stickers, merch) | `hw101-lockup-stacked-*.svg` |
 | Mark only | `hw101-mark-signal.svg` (orange), `-black`, `-white`, `-bone` |
